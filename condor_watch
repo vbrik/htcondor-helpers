@@ -1,6 +1,4 @@
-#!/usr/bin/env python
-from __future__ import division
-from __future__ import print_function
+#!/usr/bin/env python3
 import argparse
 import sys
 from collections import defaultdict
@@ -10,8 +8,8 @@ from time import time, strftime
 import classad
 import htcondor
 from htcondor import Schedd
-from i3admin.follow import follow
-from i3admin.term import ansi
+from follow import follow
+from term import ansi
 
 JobStatus = {
     None: "N", #none (not official)
@@ -37,7 +35,7 @@ class JournalState(object):
 # RequestMemory after actual job's JobStatus
 def journal_rob(jfile):
     journal = follow(jfile, sleep=0.1)
-    line = journal.next()
+    line = next(journal)
     jbuf = [get_quaple(line) + [line]]
     for line in journal:
         marker, jid, attr, val = get_quaple(line)

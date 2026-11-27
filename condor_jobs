@@ -1,6 +1,4 @@
-#!/usr/bin/python
-from __future__ import division
-from __future__ import print_function
+#!/usr/bin/python3
 import argparse
 import os
 import sys
@@ -9,7 +7,7 @@ from pprint import pprint
 from subprocess import Popen, CalledProcessError, PIPE
 from operator import itemgetter
 from time import time
-from i3admin.ptab import Cell, CellBlock, ptab_disable_color
+from ptab import Cell, CellBlock, ptab_disable_color
 import htcondor
 from htcondor import AdTypes, DaemonTypes
 import classad

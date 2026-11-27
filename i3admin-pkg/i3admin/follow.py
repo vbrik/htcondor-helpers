@@ -1,7 +1,4 @@
 #!/usr/bin/env python
-# $Id: follow.py 511 2014-09-18 18:14:16Z vbrik $
-from __future__ import division
-from __future__ import print_function
 import argparse
 import os
 import sys

@@ -1,7 +1,4 @@
-#!/usr/bin/python
-#!/bin/env/python doesn't work if eval `.../setup.sh` had been run.
-from __future__ import division
-from __future__ import print_function
+#!/usr/bin/python3
 import argparse
 import os
 import sys
@@ -11,7 +8,7 @@ from pprint import pprint
 from subprocess import Popen, CalledProcessError, PIPE
 from operator import itemgetter
 from time import time
-from i3admin.ptab import Cell, CellBlock, ptab_disable_color
+from ptab import Cell, CellBlock, ptab_disable_color
 import htcondor
 from htcondor import AdTypes, DaemonTypes
 import classad
@@ -184,7 +181,7 @@ class CondorSchedd(object):
             self.schedds = [htcondor.Schedd()]
 
     def query(self, ftr, attrs=('ClusterId', 'ProcId')):
-        return chain.from_iterable(s.xquery(ftr, attrs) for s in self.schedds)
+        return chain.from_iterable(s.query(ftr, attrs) for s in self.schedds)
 
 def check_output(*args, **kwargs):
     proc = Popen(stdout=PIPE, *args, **kwargs)
@@ -219,10 +216,11 @@ def get_jobs(ftr, attrs=('ClusterId', 'ProcId')):
 def get_groups(negotiator):
     try:
         if negotiator:
-            return check_output(['condor_config_val', '-negotiator', 'GROUP_NAMES',
+            byte_groups = check_output(['condor_config_val', '-negotiator', 'GROUP_NAMES',
                                     '-address', '<%s>' % negotiator]).split()
         else:
-            return check_output(['condor_config_val', '-negotiator', 'GROUP_NAMES']).split()
+            byte_groups =  check_output(['condor_config_val', '-negotiator', 'GROUP_NAMES']).split()
+        return [s.decode("utf-8") for s in byte_groups]
     except CalledProcessError:
         print("WARNING: failed to obtain group information", file=sys.stderr)
         return []
@@ -300,7 +298,7 @@ def summarize_group(name, constraint, negotiator):
             rdates = [j['EnteredCurrentStatus'] for j in running]
             UserRow.set('runt', (elapsed(min(rdates)) if rdates else '-:--'))
             idates = [j['QDate'] for j in idle]
-            UserRow.set('stv', (max(0, elapsed(min(idates))) if idates else '-:--'))
+            UserRow.set('stv', elapsed(min(idates)) if idates else '-:--')
             delays = [(time() + j['QDate'] - j['EnteredCurrentStatus']) for j in running]
             UserRow.set('rdelay', (elapsed(min(delays)) if delays else '-:--'))
             UserRow.set('ircpu', get_peak(idle, 'RequestCpus')),

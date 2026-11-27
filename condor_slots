@@ -1,14 +1,10 @@
-#!/usr/bin/python
-# using "#!/usr/bin/env python" results in "ImportError: No module named htcondor"
-# if eval `/cvmfs/icecube.opensciencegrid.org/standard/setup.sh` had been run.
-from __future__ import division
-from __future__ import print_function
+#!/usr/bin/python3
 import argparse
 import htcondor
 from htcondor import AdTypes
 from operator import itemgetter
 from time import time
-from i3admin.ptab import Cell, CellBlock, ptab_disable_color
+from ptab import Cell, CellBlock, ptab_disable_color
 
 SlotRow = CellBlock(cells=[
             ('user', Cell('USER', 12, 'r', 
@@ -56,7 +52,7 @@ def elapsed(t):
 def main():
     parser = argparse.ArgumentParser(
             description="Display information about execute slots in a Condor pool.",
-            epilog="Significance Thresholds: 1GB for memory; "
+            epilog="Significance Thresholds: 2GB for memory; "
                 ".3-.5 for load average. "
                 "Report problems to help@icecube.wisc.edu.",
             formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -134,7 +130,7 @@ def main():
         constraint += ['regexp("^%s\.", AccountingGroup)' % args.group]
     if args.idle_nontrivial:
         constraint += ['Activity=="Idle" && LoadAvg < 0.5 '
-                        '&& Memory >= 1000 && Cpus >= 1 '
+                        '&& Memory >= 2000 && Cpus >= 1 '
                         '&& EnteredCurrentState < %s' % int(time() - 60)]
     if args.age:
         constraint += ['EnteredCurrentState < %s' % int(time() - args.age * 60 * 60)]

@@ -1,10 +1,7 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 """Pretty Tables"""
-from __future__ import division
-from __future__ import print_function
 import argparse
 import re
-import string
 import sys
 from collections import OrderedDict
 from pprint import pprint
@@ -101,7 +98,7 @@ class CellBlock(object):
         cell_enum = list(enumerate(self.cells.values()))
         for rubric, members in rubric_spans.items():
             try:
-                indexes = set(self.cells.keys().index(title) for title in members)
+                indexes = set(list(self.cells.keys()).index(title) for title in members)
             except ValueError:
                 missing = set.difference(set(members), set(self.cells.keys()))
                 raise Exception("Rubric members not found: %s" % list(missing))
@@ -134,7 +131,7 @@ class CellBlock(object):
         for offset, width, rubric in self.rubric_spans:
             rubric_line += ' ' * (offset - len(rubric_line))
             rubric_line += (self.sep if len(rubric_line) else '')
-            rubric_line += string.center(rubric, width, '-')
+            rubric_line += str.center(rubric, width, '-')
         if rubric_line:
             print(ansi['*blk'] + rubric_line)
         titles = []
