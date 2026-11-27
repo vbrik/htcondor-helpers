@@ -156,6 +156,9 @@ def summarize(constraint):
     jobs = get_jobs(constraint, attrs)
     jobs.sort(key=itemgetter('JobStatus', 'Owner', 'ClusterId', 'ProcId'))
     for j in jobs:
+        # JobRow is shared across rows; clear running-only columns left over
+        # from a previous running job
+        JobRow.reset()
         JobRow.set('owner', j['Owner'])
         JobRow.set('jid', j['jid'])
         JobRow.set('state', j['JobStatus'])
