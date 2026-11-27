@@ -305,6 +305,21 @@ def get_quaple(line):
     return [s.strip().replace('"', '') for s in 
                                 [first, second, third, fourth]]
 
+# filter: list of values from the command line; a trailing ! negates a value.
+# Negated values are always excluded. If there are any positive values,
+# only those are included (ORed together).
+def filter_match(filter, value):
+    if not filter:
+        return True
+    value = str(value)
+    positive = [f for f in filter if not f.endswith('!')]
+    negative = [f[:-1] for f in filter if f.endswith('!')]
+    if value in negative:
+        return False
+    if positive:
+        return value in positive
+    return True
+
 def log_job_event(color, title, job, msg=""):
     blank = "-:--:--"
     qtime = (elapsed(job.QDate) if job.QDate else blank)
@@ -320,16 +335,6 @@ def log_job_event(color, title, job, msg=""):
                             job.req_disk if job.req_disk is not None else '?',
                             job.req_gpu if job.req_gpu is not None else '?',)
     group = (job.group or '.')
-    def filter_match(filter, value):
-        if not filter:
-            return True
-        if value in filter:
-            return True
-        else:
-            if '!' + str(value) in filter:
-                return False
-            else:
-                return True
     if (filter_match(Filters['groups'], group)
             and filter_match(Filters['users'], job.Owner)
             and filter_match(Filters['jobs'], job.jid)
@@ -420,7 +425,9 @@ def main():
         help='path to schedd journal file')
     g = parser.add_argument_group("filtering arguments", 
             'Restrict output to events matching given criteria. '
-            'None default means no constraint. Use trailing ! to negate.')
+            'None default means no constraint. Multiple values of one switch '
+            'are ORed; switches are ANDed. Use trailing ! to exclude a value. '
+            'Use "." and ".!" for jobs with no accounting group.')
     g.add_argument('-g', dest='groups', metavar='GROUP', nargs='+',
         help='group restriction')
     g.add_argument('-m', dest='machines', metavar='HOST', nargs='+',
