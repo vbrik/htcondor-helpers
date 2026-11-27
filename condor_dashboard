@@ -209,7 +209,6 @@ def get_jobs(ftr, attrs=('ClusterId', 'ProcId')):
             j['group'] = '<none>'
         exprs = [a for a in j if isinstance(j[a], classad.ExprTree)]
         for a in exprs:
-            # v2 ExprTrees don't remember their parent ad; pass it as scope
             j[a] = j[a].eval(ad)
         jobs.append(j)
     return jobs

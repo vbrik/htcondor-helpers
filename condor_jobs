@@ -8,9 +8,9 @@ from subprocess import Popen, CalledProcessError, PIPE
 from operator import itemgetter
 from time import time
 from ptab import Cell, CellBlock, ptab_disable_color
-import htcondor
-from htcondor import AdTypes, DaemonTypes
-import classad
+import htcondor2 as htcondor
+from htcondor2 import DaemonType
+import classad2 as classad
 
 def _compact(scale, min_, max_=None, ndigits=0):
     def func(val):
@@ -96,13 +96,13 @@ def elapsed(t):
 class CondorSchedd(object):
     def __init__(self, names=[]):
         if names:
-            ads = htcondor.Collector().locateAll(DaemonTypes.Schedd)
+            ads = htcondor.Collector().locateAll(DaemonType.Schedd)
             self.schedds = [htcondor.Schedd(a) for a in ads if a['Name'] in names]
         else:
             self.schedds = [htcondor.Schedd()]
 
     def query(self, ftr, attrs=('ClusterId', 'ProcId')):
-        return chain.from_iterable(s.xquery(ftr, attrs) for s in self.schedds)
+        return chain.from_iterable(s.query(ftr, attrs) for s in self.schedds)
 
 def check_output(*args, **kwargs):
     proc = Popen(stdout=PIPE, *args, **kwargs)
@@ -113,8 +113,8 @@ def check_output(*args, **kwargs):
 
 def get_jobs(ftr, attrs):
     jobs = []
-    for j in Schedd.query(ftr, attrs):
-        j = dict(j)
+    for ad in Schedd.query(ftr, attrs):
+        j = dict(ad)
         try:
             j['jid'] = '%s.%s' % (j['ClusterId'], j['ProcId'])
         except KeyError:
@@ -126,7 +126,7 @@ def get_jobs(ftr, attrs):
             j['group'] = '<none>'
         exprs = [a for a in j if isinstance(j[a], classad.ExprTree)]
         for a in exprs:
-            j[a] = j[a].eval()
+            j[a] = j[a].eval(ad)
         jobs.append(j)
     return jobs
 
