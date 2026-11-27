@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 import argparse
-import htcondor
-from htcondor import AdTypes
+import htcondor2 as htcondor
+from htcondor2 import AdType
 from operator import itemgetter
 from time import time
 from ptab import Cell, CellBlock, ptab_disable_color
@@ -143,7 +143,7 @@ def main():
             'EnteredCurrentState', 'ImageSize', 'Memory', 'LoadAvg', 'Cpus', 
             'GPUs', 'Disk', 'Activity', 'State',]
     collector = htcondor.Collector()
-    slots = collector.query(AdTypes.Startd, ' && '.join(constraint), attrs)
+    slots = collector.query(AdType.Startd, ' && '.join(constraint), attrs)
     slots = [dict(s) for s in slots]
     [s.setdefault('AccountingGroup', '<none>') for s in slots]
     [s.setdefault('RemoteUser', '<none>') for s in slots]
