@@ -5,9 +5,9 @@ from collections import defaultdict
 from pprint import pprint
 from operator import itemgetter
 from time import time, strftime
-import classad
-import htcondor
-from htcondor import Schedd
+import classad2 as classad
+import htcondor2 as htcondor
+from htcondor2 import Schedd
 from follow import follow
 from term import ansi
 
@@ -66,7 +66,7 @@ class CondorJob(dict):
         assert self._key.issubset(rawjob.keys())
         for k,v in rawjob.items():
             if attrs is None or k in attrs:
-                self[k] = self._autocast(v)
+                self[k] = self._autocast(v, scope=rawjob)
         self.__init_done = True
 
     def __getattr__(self, name):
@@ -93,11 +93,13 @@ class CondorJob(dict):
         dict.__setitem__(self, name, self._autocast(val))
 
     # try to automatically convert Condor types to Python types
-    def _autocast(self, v):
+    # scope: ClassAd that v came from; v2 ExprTrees need it to resolve
+    # references to other attributes
+    def _autocast(self, v, scope=None):
         if isinstance(v, type(classad.Value.Undefined)):
             return None
         if v.__class__ == classad.ExprTree:
-            return v.eval()
+            return v.eval(scope)
         if v in (None, ''):
             return None
         try:
