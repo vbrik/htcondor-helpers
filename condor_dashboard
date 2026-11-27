@@ -9,9 +9,9 @@ from subprocess import Popen, CalledProcessError, PIPE
 from operator import itemgetter
 from time import time
 from ptab import Cell, CellBlock, ptab_disable_color
-import htcondor
-from htcondor import AdTypes, DaemonTypes
-import classad
+import htcondor2 as htcondor
+from htcondor2 import DaemonType
+import classad2 as classad
 
 def _compact(scale, min_, max_=None, ndigits=0):
     def func(val):
@@ -135,7 +135,7 @@ class CondorPriorities(object):
         else:
             try:
                 self._prios = [dict(p) for p in htcondor.Negotiator().getPriorities()]
-            except RuntimeError:
+            except htcondor.HTCondorException:
                 print("WARNING: failed to obtain priority information", file=sys.stderr)
                 self._prios = []
 
@@ -175,7 +175,7 @@ class CondorPriorities(object):
 class CondorSchedd(object):
     def __init__(self, names=[]):
         if names:
-            ads = htcondor.Collector().locateAll(DaemonTypes.Schedd)
+            ads = htcondor.Collector().locateAll(DaemonType.Schedd)
             self.schedds = [htcondor.Schedd(a) for a in ads if a['Name'] in names]
         else:
             self.schedds = [htcondor.Schedd()]
@@ -196,8 +196,8 @@ def sgroupby(iterable, keyfunc):
 
 def get_jobs(ftr, attrs=('ClusterId', 'ProcId')):
     jobs = []
-    for j in Schedd.query(ftr, attrs):
-        j = dict(j)
+    for ad in Schedd.query(ftr, attrs):
+        j = dict(ad)
         try:
             j['jid'] = '%s.%s' % (j['ClusterId'], j['ProcId'])
         except KeyError:
@@ -209,7 +209,8 @@ def get_jobs(ftr, attrs=('ClusterId', 'ProcId')):
             j['group'] = '<none>'
         exprs = [a for a in j if isinstance(j[a], classad.ExprTree)]
         for a in exprs:
-            j[a] = j[a].eval()
+            # v2 ExprTrees don't remember their parent ad; pass it as scope
+            j[a] = j[a].eval(ad)
         jobs.append(j)
     return jobs
 
